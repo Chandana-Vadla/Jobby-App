@@ -1,0 +1,44 @@
+.bg-container {
+  background-color: #000000;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-container {
+  background-color: #272727;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px;
+}
+
+.logo-img {
+  align-self: center;
+  height: 30px;
+  margin-bottom: 8px;
+}
+
+.input-field {
+  background-color: transparent;
+  border: #64748b solid 1px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.input-field-label {
+  color: #ffffff;
+}
+
+.login-button {
+  background-color: #6366f1;
+  color: #ffffff;
+  border-radius: 12px;
+  border: none;
+}
+
+.error-msg {
+  color: red;
+}
