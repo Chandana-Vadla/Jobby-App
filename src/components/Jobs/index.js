@@ -1,368 +1,276 @@
 import {Component} from 'react'
+import {BsSearch} from 'react-icons/bs'
 import Cookies from 'js-cookie'
-import {FaSearch} from 'react-icons/fa'
-import Loader from 'react-loader-spinner'
-import Header from '../Header'
 import JobItem from '../JobItem'
+import Header from '../Header'
 import './index.css'
 
 const employmentTypesList = [
-  {
-    label: 'Full Time',
-    employmentTypeId: 'FULLTIME',
-  },
-  {
-    label: 'Part Time',
-    employmentTypeId: 'PARTTIME',
-  },
-  {
-    label: 'Freelance',
-    employmentTypeId: 'FREELANCE',
-  },
-  {
-    label: 'Internship',
-    employmentTypeId: 'INTERNSHIP',
-  },
+  {label: 'Full Time', employmentTypeId: 'FULLTIME'},
+  {label: 'Part Time', employmentTypeId: 'PARTTIME'},
+  {label: 'Freelance', employmentTypeId: 'FREELANCE'},
+  {label: 'Internship', employmentTypeId: 'INTERNSHIP'},
 ]
 
 const salaryRangesList = [
-  {
-    salaryRangeId: '1000000',
-    label: '10 LPA and above',
-  },
-  {
-    salaryRangeId: '2000000',
-    label: '20 LPA and above',
-  },
-  {
-    salaryRangeId: '3000000',
-    label: '30 LPA and above',
-  },
-  {
-    salaryRangeId: '4000000',
-    label: '40 LPA and above',
-  },
+  {salaryRangeId: '1000000', label: '10 LPA and above'},
+  {salaryRangeId: '2000000', label: '20 LPA and above'},
+  {salaryRangeId: '3000000', label: '30 LPA and above'},
+  {salaryRangeId: '4000000', label: '40 LPA and above'},
 ]
 
-const updatedEmpTypeList = employmentTypesList.map(eachItem => ({
-  employmentTypeId: eachItem.employmentTypeId,
-  checkStatus: false,
-}))
+const locationList = [
+  {locationId: 'HYDERABAD', label: 'Hyderabad'},
+  {locationId: 'BANGALORE', label: 'Bangalore'},
+  {locationId: 'CHENNAI', label: 'Chennai'},
+  {locationId: 'DELHI', label: 'Delhi'},
+  {locationId: 'MUMBAI', label: 'Mumbai'},
+]
 
 class Jobs extends Component {
   state = {
-    employmentTypeSelectedIds: updatedEmpTypeList,
-    salaryRangeSelectedId: '',
-    serachInput: '',
     jobsList: [],
-    profileDetails: {},
-    isProfileLoading: false,
-    isJobsListLoading: false,
-    fetchJobsListError: false,
-    fetchProfileError: false,
+    employmentTypeSelectedIds: [],
+    salaryRangeSelectedId: '',
+    locationSelectedIds: [],
+    searchInput: '',
+    isLoading: true,
+    apiStatus: 'INITIAL',
   }
 
   componentDidMount() {
-    this.getProfileDetails()
-    this.getJobsList()
+    this.getJobs()
   }
 
-  getJobsList = async () => {
-    this.setState({isJobsListLoading: true})
+  getJobs = async () => {
+    this.setState({isLoading: true})
+    const {
+      employmentTypeSelectedIds,
+      salaryRangeSelectedId,
+      locationSelectedIds,
+      searchInput,
+    } = this.state
+
+    const employmentTypes = employmentTypeSelectedIds
+      .map(e => e.employmentTypeId)
+      .join(',')
+    const locations = locationSelectedIds.map(l => l.locationId).join(',')
     const jwtToken = Cookies.get('jwt_token')
+
+    const url = `https://apis.ccbp.in/jobs?employment_type=${employmentTypes}&minimum_package=${salaryRangeSelectedId}&search=${searchInput}&location=${locations}`
     const options = {
+      headers: {Authorization: `Bearer ${jwtToken}`},
       method: 'GET',
-      headers: {
-        Authorization: `Bearer ${jwtToken}`,
-      },
     }
 
-    const {employmentTypeSelectedIds, salaryRangeSelectedId, serachInput} =
-      this.state
-    const employmentTypeIds = employmentTypeSelectedIds.filter(
-      eachItem => eachItem.checkStatus,
-    )
-    const empTypeStr = employmentTypeIds.map(
-      eachItem => eachItem.employmentTypeId,
-    )
-    console.log(`str is === ${empTypeStr}`)
-    const apiUrl = `https://apis.ccbp.in/jobs?employment_type=${empTypeStr}&minimum_package=${salaryRangeSelectedId}&search=${serachInput}`
-    const response = await fetch(apiUrl, options)
+    const response = await fetch(url, options)
     if (response.ok) {
       const data = await response.json()
-      const updatedList = data.jobs.map(eachJob =>
-        this.updateJobObjKeys(eachJob),
-      )
-      this.setState({
-        jobsList: updatedList,
-        isJobsListLoading: false,
-      })
+      const updatedData = data.jobs.map(each => ({
+        id: each.id,
+        title: each.title,
+        companyLogoUrl: each.company_logo_url,
+        rating: each.rating,
+        location: each.location,
+        employmentType: each.employment_type,
+        packagePerAnnum: each.package_per_annum,
+        jobDescription: each.job_description,
+      }))
+      this.setState({jobsList: updatedData, isLoading: false})
     } else {
-      this.setState({
-        isJobsListLoading: false,
-        fetchJobsListError: true,
-      })
+      this.setState({isLoading: false})
     }
-  }
-
-  updateJobObjKeys = eachJob => {
-    const newObj = {
-      companyLogoUrl: eachJob.company_logo_url,
-      employmentType: eachJob.employment_type,
-      id: eachJob.id,
-      jobDescription: eachJob.job_description,
-      location: eachJob.location,
-      packagePerAnnum: eachJob.package_per_annum,
-      rating: eachJob.rating,
-      title: eachJob.title,
-    }
-    return newObj
-  }
-
-  getProfileDetails = async () => {
-    this.setState({
-      isProfileLoading: true,
-    })
-    const jwtToken = Cookies.get('jwt_token')
-    const apiUrl = 'https://apis.ccbp.in/profile'
-    const options = {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${jwtToken}`,
-      },
-    }
-    const response = await fetch(apiUrl, options)
-    if (response.ok) {
-      const data = await response.json()
-      const updatedProfileDetails = {
-        name: data.profile_details.name,
-        profileImageUrl: data.profile_details.profile_image_url,
-        shortBio: data.profile_details.short_bio,
-      }
-
-      this.setState({
-        profileDetails: updatedProfileDetails,
-        isProfileLoading: false,
-      })
-    } else {
-      this.setState({
-        isProfileLoading: false,
-        fetchProfileError: true,
-      })
-    }
-  }
-
-  renderProfileDetails = () => {
-    const {profileDetails} = this.state
-    const {name, profileImageUrl, shortBio} = profileDetails
-    return (
-      <div className='profile-container'>
-        <img src={profileImageUrl} alt='profile' className='profile-img' />
-        <h1 className='name'>{name}</h1>
-        <p className='shortBio'>{shortBio}</p>
-      </div>
-    )
-  }
-
-  renderJobItems = () => {
-    const {jobsList} = this.state
-
-    return (
-      <ul className='job-items-container'>
-        {jobsList.map(eachJob => (
-          <JobItem jobDetails={eachJob} key={eachJob.id} />
-        ))}
-      </ul>
-    )
-  }
-
-  renderNoJobsMsg = () => (
-    <div className='no-jobs-container'>
-      <img
-        src='https://assets.ccbp.in/frontend/react-js/no-jobs-img.png'
-        alt='no jobs'
-        className='no-jobs-img'
-      />
-      <h1>No Jobs Found</h1>
-      <p>We could not find any jobs. Try other filters.</p>
-    </div>
-  )
-
-  renderJobsList = () => {
-    const {jobsList} = this.state
-
-    return jobsList.length === 0
-      ? this.renderNoJobsMsg()
-      : this.renderJobItems()
-  }
-
-  renderFailureMsg = () => (
-    <div className='fetch-failure-container'>
-      <img
-        src='https://assets.ccbp.in/frontend/react-js/failure-img.png'
-        alt='failure view'
-        className='failure-view-img'
-      />
-      <p>Oops! Something Went Wrong</p>
-      <p>We cannot seem to find the page you are looking for</p>
-      <button type='button' className='retry-button' onClick={this.getJobsList}>
-        Retry
-      </button>
-    </div>
-  )
-
-  renderProfile = () => {
-    const {isProfileLoading} = this.state
-    return isProfileLoading ? this.renderLoader() : this.renderProfileDetails()
-  }
-
-  renderRetryProfileButton = (
-    <div className='retry-button-container'>
-      <button
-        type='button'
-        className='retry-button'
-        onClick={this.getProfileDetails}
-      >
-        Retry
-      </button>
-    </div>
-  )
-
-  renderLoader = () => (
-    <div className='loader-container' data-testid='loader'>
-      <Loader type='ThreeDots' color='#ffffff' height='50' width='50' />
-    </div>
-  )
-
-  onInputSearchChange = event => {
-    this.setState(
-      {
-        serachInput: event.target.value,
-      },
-      this.getJobsList,
-    )
-  }
-
-  onSalaryRangeChange = salaryRangeId => {
-    this.setState(
-      {
-        salaryRangeSelectedId: salaryRangeId,
-      },
-      this.getJobsList,
-    )
   }
 
   onEmpTypeChange = employmentTypeId => {
     this.setState(prevState => {
-      const updatedETlist = prevState.employmentTypeSelectedIds.map(
-        eachItem => {
-          if (eachItem.employmentTypeId === employmentTypeId) {
-            return {
-              employmentTypeId: eachItem.employmentTypeId,
-              checkStatus: !eachItem.checkStatus,
-            }
-          }
-          return eachItem
-        },
+      const exists = prevState.employmentTypeSelectedIds.find(
+        e => e.employmentTypeId === employmentTypeId,
       )
-
-      return {
-        employmentTypeSelectedIds: updatedETlist,
+      if (exists) {
+        return {
+          employmentTypeSelectedIds: prevState.employmentTypeSelectedIds.filter(
+            e => e.employmentTypeId !== employmentTypeId,
+          ),
+        }
       }
-    }, this.getJobsList)
+      return {
+        employmentTypeSelectedIds: [
+          ...prevState.employmentTypeSelectedIds,
+          {employmentTypeId, checkStatus: true},
+        ],
+      }
+    }, this.getJobs)
   }
 
+  onSalaryRangeChange = salaryRangeId => {
+    this.setState({salaryRangeSelectedId: salaryRangeId}, this.getJobs)
+  }
+
+  onLocationChange = locationId => {
+    this.setState(prevState => {
+      const exists = prevState.locationSelectedIds.find(
+        l => l.locationId === locationId,
+      )
+      if (exists) {
+        return {
+          locationSelectedIds: prevState.locationSelectedIds.filter(
+            l => l.locationId !== locationId,
+          ),
+        }
+      }
+      return {
+        locationSelectedIds: [
+          ...prevState.locationSelectedIds,
+          {locationId, checkStatus: true},
+        ],
+      }
+    }, this.getJobs)
+  }
+
+  onSearchInputChange = event => {
+    this.setState({searchInput: event.target.value})
+  }
+
+  onSearch = () => {
+    this.getJobs()
+  }
+
+  renderEmploymentTypeFilters = () => (
+    <>
+      <h1 className="sub-heading">Type of Employment</h1>
+      <ul className="employment-type-list">
+        {employmentTypesList.map(eachType => (
+          <li
+            key={eachType.employmentTypeId}
+            className="employee-type-container"
+          >
+            <input
+              id={eachType.employmentTypeId}
+              className="checkbox"
+              type="checkbox"
+              checked={
+                this.state.employmentTypeSelectedIds.find(
+                  e => e.employmentTypeId === eachType.employmentTypeId,
+                )?.checkStatus
+              }
+              onChange={() => this.onEmpTypeChange(eachType.employmentTypeId)}
+            />
+            <label htmlFor={eachType.employmentTypeId} className="option">
+              {eachType.label}
+            </label>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+
+  renderSalaryFilters = () => (
+    <>
+      <h1 className="sub-heading">Salary Range</h1>
+      <ul className="salary-range-list">
+        {salaryRangesList.map(eachRange => (
+          <li key={eachRange.salaryRangeId} className="salary-range-container">
+            <input
+              name="salaryRange"
+              id={eachRange.salaryRangeId}
+              className="checkbox"
+              type="radio"
+              checked={
+                this.state.salaryRangeSelectedId === eachRange.salaryRangeId
+              }
+              onChange={() => this.onSalaryRangeChange(eachRange.salaryRangeId)}
+            />
+            <label htmlFor={eachRange.salaryRangeId} className="option">
+              {eachRange.label}
+            </label>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+
+  renderLocationFilters = () => (
+    <>
+      <h1 className="sub-heading">Locations</h1>
+      <ul className="location-list">
+        {locationList.map(eachLocation => (
+          <li key={eachLocation.locationId} className="location-list-container">
+            <input
+              name="location"
+              id={eachLocation.locationId}
+              className="checkbox"
+              type="checkbox"
+              checked={
+                this.state.locationSelectedIds.find(
+                  l => l.locationId === eachLocation.locationId,
+                )?.checkStatus
+              }
+              onChange={() => this.onLocationChange(eachLocation.locationId)}
+            />
+            <label htmlFor={eachLocation.locationId} className="option">
+              {eachLocation.label}
+            </label>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+
   render() {
-    const {fetchJobsListError, fetchProfileError, serachInput} = this.state
+    const {jobsList, searchInput, isLoading} = this.state
 
     return (
       <>
         <Header />
-        <div className='jobs-container'>
-          <div className='search-container'>
-            <input
-              type='search'
-              className='search-bar'
-              placeholder='Search'
-              onChange={this.onInputSearchChange}
-              value={serachInput}
-            />
-            <button
-              type='button'
-              data-testid='searchButton'
-              className='search-btn'
-            >
-              <FaSearch className='search-icon' />
-            </button>
-          </div>
-          <div>
-            {fetchProfileError
-              ? this.renderRetryProfileButton()
-              : this.renderProfile()}
-          </div>
-          <hr />
-          <div className='employment-types-container'>
-            <ul className='employment-type-list'>
-              {employmentTypesList.map(eachType => (
-                <div
-                  className='employee-type-container'
-                  key={eachType.employmentTypeId}
-                >
-                  <input
-                    id={`${eachType.employmentTypeId}`}
-                    className='checkbox'
-                    type='checkbox'
-                    onChange={() =>
-                      this.onEmpTypeChange(eachType.employmentTypeId)
-                    }
-                  />
-                  <label
-                    htmlFor={`${eachType.employmentTypeId}`}
-                    className='option'
-                  >
-                    {eachType.label}
-                  </label>
-                </div>
-              ))}
-            </ul>
-          </div>
-          <hr />
-          <div className='salary-range-container'>
-            <p className='sub-heading'>Salary Range</p>
-            <ul className='salary-range-list'>
-              {salaryRangesList.map(eachRange => (
-                <div
-                  key={eachRange.salaryRangeId}
-                  className='employee-type-container'
-                >
-                  <input
-                    name='salaryRange'
-                    id={`${eachRange.salaryRangeId}`}
-                    className='checkbox'
-                    type='radio'
-                    onChange={() =>
-                      this.onSalaryRangeChange(eachRange.salaryRangeId)
-                    }
-                  />
-                  <label
-                    htmlFor={`${eachRange.salaryRangeId}`}
-                    className='option'
-                  >
-                    {eachRange.label}
-                  </label>
-                </div>
-              ))}
-            </ul>
+        <div className="jobs-page-container">
+          {/* Sticky Sidebar */}
+          <div className="filters-section">
+            <div className="search-container">
+              <input
+                type="search"
+                className="search-bar"
+                placeholder="Search"
+                value={searchInput}
+                onChange={this.onSearchInputChange}
+              />
+              <button className="search-btn" onClick={this.onSearch}>
+                <BsSearch />
+              </button>
+            </div>
+
+            {this.renderEmploymentTypeFilters()}
+            <hr />
+            {this.renderSalaryFilters()}
+            <hr />
+            {this.renderLocationFilters()}
           </div>
 
-          <div>
-            {fetchJobsListError
-              ? this.renderFailureMsg()
-              : this.renderJobsList()}
+          {/* Jobs List Section */}
+          <div className="jobs-section">
+            {isLoading ? (
+              <p className="loading-text">Loading...</p>
+            ) : jobsList.length === 0 ? (
+              <div className="no-jobs-container">
+                <img
+                  src="https://assets.ccbp.in/frontend/react-js/no-jobs-img.png"
+                  alt="no jobs"
+                  className="no-jobs-img"
+                />
+                <p>No Jobs Found</p>
+              </div>
+            ) : (
+              <ul className="job-items-container">
+                {jobsList.map(job => (
+                  <JobItem key={job.id} jobDetails={job} />
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </>
     )
   }
 }
+
 export default Jobs
