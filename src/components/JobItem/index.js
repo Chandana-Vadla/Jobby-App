@@ -7,7 +7,12 @@ import {Link} from 'react-router-dom'
 import './index.css'
 
 const JobItem = props => {
-  const {jobDetails} = props
+  const {jobDetails} = props || {}
+
+  // Prevent destructuring error if jobDetails is undefined
+  if (!jobDetails) {
+    return null
+  }
   const {
     id,
     companyLogoUrl,
@@ -20,7 +25,7 @@ const JobItem = props => {
   } = jobDetails
 
   return (
-    <Link to={`jobs/${id}`}>
+    <Link to={`jobs/${id}`} className="job-item-link">
       <li className="job-item-container">
         <div className="section-1">
           <img
@@ -38,12 +43,15 @@ const JobItem = props => {
         </div>
 
         <div className="section-2">
-          <div>
-            <MdLocationOn />
-            <p className="location">{location}</p>
-            <BsBriefcase />
-            <p>{employmentType}</p>
+          <div className="icon-text">
+            <MdLocationOn className="icon" />
+            <p className="text">{location}</p>
           </div>
+          <div className="icon-text">
+            <BsBriefcase className="icon" />
+            <p className="text">{employmentType}</p>
+          </div>
+
           <p className="package">{packagePerAnnum}</p>
         </div>
         <hr />

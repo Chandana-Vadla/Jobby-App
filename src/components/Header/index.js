@@ -12,47 +12,47 @@ const Header = props => {
   }
 
   return (
-    <div className='header-container'>
-      <Link to='/'>
+    <div className="header-container">
+      <Link to="/">
         <img
-          src='https://assets.ccbp.in/frontend/react-js/logo-img.png'
-          alt='website logo'
-          className='website-logo'
+          src="https://assets.ccbp.in/frontend/react-js/logo-img.png"
+          alt="website logo"
+          className="website-logo"
         />
       </Link>
 
-      <ul className='nav-options-mobile'>
+      <ul className="nav-options-mobile">
         <li>
-          <Link to='/'>
-            <AiFillHome className='nav-icon' />
+          <Link to="/">
+            <AiFillHome className="nav-icon" />
           </Link>
         </li>
         <li>
-          <Link to='/jobs'>
-            <FiBriefcase className='nav-icon' />
+          <Link to="/jobs">
+            <FiBriefcase className="nav-icon" />
           </Link>
         </li>
         <li>
-          <button type='button' onClick={logoutApp}>
-            <FiLogOut className='nav-icon' />
+          <button type="button" onClick={logoutApp}>
+            <FiLogOut className="nav-icon" />
           </button>
         </li>
       </ul>
 
-      <div className='nav-options-desktop'>
-        <ul className='nav-options-container'>
+      <div className="nav-options-desktop">
+        <ul className="nav-options-container">
           <li>
-            <Link to='/'>
-              <p className='nav-option'>Home</p>
+            <Link to="/">
+              <p className="nav-option">Home</p>
             </Link>
           </li>
           <li>
-            <Link to='/jobs'>
-              <p className='nav-option'>Jobs</p>
+            <Link to="/jobs">
+              <p className="nav-option">Jobs</p>
             </Link>
           </li>
         </ul>
-        <button onClick={logoutApp} className='logout-btn' type='button'>
+        <button onClick={logoutApp} className="logout-btn" type="button">
           Logout
         </button>
       </div>
