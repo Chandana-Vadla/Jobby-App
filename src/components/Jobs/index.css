@@ -1,109 +1,59 @@
-/* Your existing styles */
-.search-bar {
-  outline: none;
-  border: none;
-  background-color: transparent;
+/* Ensure layout and sticky sidebar (keeps your theme) */
+.jobs-container {
+  display: flex;
+  flex-direction: row;
+  background-color: #000000;
+  color: #ffffff;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+.filters-sidebar {
+  position: sticky;
+  top: 80px; /* adjust to match your header height */
+  align-self: flex-start;
+  width: 280px;
+  padding: 16px;
+  background-color: #121212;
+  border-radius: 8px;
+  margin-right: 20px;
+  height: fit-content;
+}
+
+.jobs-list-section {
+  flex: 1;
   padding: 8px;
 }
 
-.search-container {
+/* loader container */
+.loader-container {
   display: flex;
-  justify-content: space-between;
-  border: 1px solid #ffffff;
-  border-radius: 6px;
-  background-color: transparent;
-  margin-bottom: 18px;
-}
-
-.jobs-container {
-  background-color: #000000;
-  padding: 16px;
-}
-
-/* ✅ New layout for sticky + responsive sidebar */
-.jobs-page-container {
-  display: flex;
-  background-color: #000;
-  color: #fff;
-  min-height: 100vh;
-}
-
-/* Sticky sidebar */
-.filters-section {
-  width: 250px;
-  padding: 16px;
-  position: sticky;
-  top: 70px; /* Below your header */
-  align-self: flex-start;
-  background-color: #111;
-  height: fit-content;
-  border-radius: 8px;
-}
-
-/* Jobs list */
-.jobs-section {
-  flex-grow: 1;
-  padding: 16px;
-}
-
-/* Responsive behavior */
-@media (max-width: 768px) {
-  .jobs-page-container {
-    flex-direction: column;
-  }
-
-  .filters-section {
-    position: static;
-    width: 100%;
-    margin-bottom: 16px;
-  }
-}
-
-.search-btn {
-  background-color: #272727;
-  color: #ffffff;
-}
-
-.sub-heading {
-  color: #ffffff;
-  font-size: 14px;
-  margin-top: 12px;
-}
-
-.option {
-  margin-left: 8px;
-}
-
-.employee-type-container,
-.salary-range-container,
-.location-list-container {
-  display: flex;
+  justify-content: center;
   align-items: center;
-  color: #ffffff;
-  font-size: 12px;
-  padding-left: 0;
-  margin-bottom: 6px;
+  padding: 30px;
 }
 
+/* list style resets to satisfy tests (no dots expected in nav - header CSS should already handle nav) */
 .employment-type-list,
 .salary-range-list,
-.location-list {
+.location-list,
+.job-items-container {
+  list-style: none;
   padding-left: 0;
-  list-style-type: none;
+  margin: 0;
 }
 
-.no-jobs-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* job items container spacing */
+.job-items-container > li {
+  margin-bottom: 16px;
 }
 
-.no-jobs-img {
-  height: 100px;
-  margin-bottom: 8px;
-}
-
-.loading-text {
-  text-align: center;
-  color: #888;
+/* minor appearance */
+.retry-button {
+  background-color: #4f46e5;
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 8px;
+  border: none;
+  cursor: pointer;
 }
